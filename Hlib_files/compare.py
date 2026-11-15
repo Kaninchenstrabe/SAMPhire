@@ -5,7 +5,7 @@ from Hlib_files.sort import Hsort
 import numpy
 import pandas as pd
 import matplotlib.pyplot as plt
-
+### OBIEKT WALIDOWANIA TABELKI
 class IntValidationDelegate(QStyledItemDelegate):
 
     def __init__(self, parent=None):
@@ -28,7 +28,8 @@ class Hcomp:
     def __init__(self):
         super().__init__()
         self.Main = QWidget()
-        self.Main.setGeometry(1000, 100, 852, 450)
+        self.Main.setGeometry(1000, 100, 678, 362)
+        self.Main.setWindowTitle("Comparison configuration")
         self.Layouts={"Main": QGridLayout(), "Checkbox":QVBoxLayout()}
         self.CheckBoxes={"Layout":QVBoxLayout(), "Widgets":[], "Data":[], "Algos":[]}
         self.Algorithms=[]
@@ -47,14 +48,14 @@ class Hcomp:
             self.CheckBoxes["Algos"].append(file.name[:-3])
         for i in range(len(self.CheckBoxes["Widgets"])):
             self.CheckBoxes["Widgets"][i].stateChanged.connect(self.check_change)
-        self.label=QLabel("\nWybierz algorytmy, które wezmą udział w badaniu")
+        self.label=QLabel("\nPick which algorithms are going to be measured")
         self.label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         self.CheckBoxes["Layout"].addWidget(self.label)
         for checkbox in self.CheckBoxes["Widgets"]:
             self.CheckBoxes["Layout"].addWidget(checkbox)
         self.CheckBoxes["Layout"].addStretch(1)
         self.Layouts["Main"].addLayout(self.CheckBoxes["Layout"], 0, 0)
-        self.Go = QPushButton("Rozpocznij badanie")
+        self.Go = QPushButton("Begin measuring")
         self.Go.clicked.connect(self.comp_run)
         self.Go.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
         self.Layouts["Main"].addWidget(self.Go, 1, 0)
@@ -65,7 +66,7 @@ class Hcomp:
         self.table.cellChanged.connect(self.validate_dependent_columns)
         self.table.setRowCount(10)
         self.table.setColumnCount(4)
-        self.table.setHorizontalHeaderLabels(["Rundy", "Długość \ndanych", "Min", "Max"])
+        self.table.setHorizontalHeaderLabels(["Rounds", "Dataset\nlength", "Min", "Max"])
         self.Layouts["Main"].addWidget(self.table, 0, 1, 0, 2)
         self.Main.setLayout(self.Layouts["Main"])
 
@@ -90,9 +91,9 @@ class Hcomp:
 
                         QMessageBox.warning(
                             self,
-                            "Błąd",
-                            f"Rząd {row + 1}: Kolumna 'Max' musi mieć wiekszą wartość niż kolumna 'Min'.\n"
-                            f"Automatycznie poprawiam wartość kolumny 'Max' do {corrected_val}.",
+                            "Error",
+                            f"Row {row + 1}: Column 'Max' must be greater then 'Min'.\n"
+                            f"Automatically correcting 'Max' to {corrected_val}.",
                         )
                 except ValueError:
                     pass
@@ -102,7 +103,6 @@ class Hcomp:
         self.CheckBoxes["Data"][i]= not(self.CheckBoxes["Data"][i])
         print(self.CheckBoxes["Data"])
     def table_read(self):
-        #self.value=0
         for i in range(4):
             for j in range(10):
                 item = self.table.item(j,i)
@@ -120,17 +120,15 @@ class Hcomp:
                                 self.parameters["Max"].append(value)
 
                     except ValueError:
-                        QMessageBox.warning(self, "Błąd", "Nieprawidłowe dane")
+                        QMessageBox.warning(self, "Error", "Invalid data")
 
     def comp_run(self):
         self.Main.close()
         if sum(self.CheckBoxes["Data"]) == 0:
-            QMessageBox.warning(self, "Błąd", "Nie wybrano żadnego algorytmu do zbadania")
+            QMessageBox.warning(self, "Error", "No sorting algorithm was picked")
         else:
-            print("Ok badam")
+            self.algo_runtimes={}
             self.table_read()
-            print(self.parameters)
-
             stages=len(self.parameters["Rounds"])
             for k in range(stages):#
                 for i in range(self.parameters["Rounds"][k]):
@@ -138,7 +136,6 @@ class Hcomp:
                         random = numpy.random.randint(self.parameters["Min"][k], self.parameters["Max"][k],size=self.parameters["Length"][k], dtype=int)
                         for n in range(len(self.CheckBoxes["Data"])):
                             if self.CheckBoxes["Data"][n]:
-                                #print(f"Posortuj te dane algorytmem {self.CheckBoxes["Algos"][n]}")
                                 temp = Hsort(self.CheckBoxes["Algos"][n])
                                 self.Algorithms.append(temp)
                                 self.Algorithms[-1].load_algorithms()
@@ -152,7 +149,6 @@ class Hcomp:
                                 self.algo_grades[self.CheckBoxes["Algos"][n]][k].append(grade)
 
                 self.comp_analyze()
-            print(f"Policz średnią, pokaż wykres")
             self.comp_show()
     def comp_analyze(self):
         self.avg={"Time":{}, "Grade":{}}
@@ -171,14 +167,15 @@ class Hcomp:
         self.Main.show()
         print("Settings")
     def comp_show(self):
-        df = pd.DataFrame(self.avg["Time"], index=self.parameters["Length"])
-        df = df.sort_index()
-        ax = df.plot(marker='o', title='Średni czas sortowania', logy=True, logx=True)
-        ax.set_ylabel('Czas (skala logarytmiczna)')
-        ax.set_xlabel('Długość zestawu danych (skala logarytmiczna')
-        ax.legend(title='Algorytm')
-        ax.grid(True, which='both', alpha=0.3)
+        try:
+            df = pd.DataFrame(self.avg["Time"], index=self.parameters["Length"])
+            df = df.sort_index()
+            ax = df.plot(marker='o', title='Average sorting time', logy=True, logx=True)
+            ax.set_ylabel('Time (log scale)')
+            ax.set_xlabel('Dataset length (log scale)')
+            ax.legend(title='Algorithm')
+            ax.grid(True, which='both', alpha=0.3)
+        except AttributeError:
+            QMessageBox.warning(self, "Error", "Comparison not configured")
 
         plt.show()
-    def comp_explain(self):
-        print("Explain")

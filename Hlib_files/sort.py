@@ -1,6 +1,6 @@
 import time
 
-from Hlib_files.Algorithms.Custom import main as custom
+import pyqtgraph
 from Hlib_files.Algorithms.Selection import main as selection
 from Hlib_files.Algorithms.Techniques import main as techniques
 from Hlib_files.Algorithms.Built_in import main as built_in
@@ -8,7 +8,6 @@ from PyQt5.QtWidgets import *
 import importlib.util
 from pathlib import Path
 class Hsort:
-    #algos = ["Selection", "Built in", "Techniques", "Custom"]
     def __init__(self, type):
         self.data={"Unsorted":[], "Sorted":[], "Time":[]}
         self.type=type
@@ -16,7 +15,6 @@ class Hsort:
         self.faults=[]
     def load_data(self, data):
         self.data["Unsorted"]=data
-        #self.data["Sorted"]=data
     def load_algorithms(self):
         self.dir = Path(__file__).parent
         for file in sorted((self.dir / "Algorithms").glob("*.py")):
@@ -40,4 +38,8 @@ class Hsort:
             return 1
         else:
             return 0
-        #return self.faults
+def visualize_fun(self, prompt):
+        x = []
+        x.append([i for i in range(len(self.tab[prompt]))])
+        self.graphs["Plot"][prompt].clear()
+        self.graphs["Plot"][prompt].addItem(pyqtgraph.BarGraphItem(x=x, height=self.tab[prompt], width=1, brush='#000000'))

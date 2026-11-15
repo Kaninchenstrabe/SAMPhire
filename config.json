@@ -1,7 +1,7 @@
   {
      "File": {
-          "Open": "file_open",
-          "Save":  "file_save",
+          "Manual": "program_manual",
+          "Source": "program_source",
           "Exit": "file_exit"
      },
      "Data": {
@@ -10,10 +10,7 @@
           "Generate": "data_generate"
      },
      "Comparison": {
-          "Settings": "comp_set",
-          "Show":  "comp_show",
-          "Explain": "comp_explain"
-     },
-     "About": []
-
+          "Config": "comp_set",
+          "Show":  "comp_show"
+     }
   }

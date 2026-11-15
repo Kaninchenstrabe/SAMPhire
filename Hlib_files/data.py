@@ -1,6 +1,6 @@
 from PyQt5.QtWidgets import QDialog, QFormLayout, QSpinBox, QDialogButtonBox, QFileDialog
 import numpy
-from Hlib_files.visualize import Hvis
+from Hlib_files.sort import visualize_fun
 class Hgen:
 
     def __init__(self):
@@ -16,7 +16,7 @@ class Hgen:
             self.low, self.high, self.amount = dialog.values()
             #print(f"Generate from {self.low} to {self.high}")
         self.tab["Unsorted"] = numpy.random.randint(self.low, self.high, size=self.amount, dtype=int)
-        Hvis.visualize_fun(self, "Unsorted")
+        visualize_fun(self, "Unsorted")
 
         return self.tab["Unsorted"]
 
@@ -48,7 +48,7 @@ class Hgen:
 
         #self.tab["Unsorted"] = self.imported
         #print(self.tab["Unsorted"])
-        Hvis.visualize_fun(self, "Unsorted")
+        visualize_fun(self, "Unsorted")
         file.close()
 
 
