@@ -119,7 +119,6 @@ class App(Hfiles, Hgen, Hcomp, QMainWindow,QWidget):
                 success=self.objalgo[type].check_sort()
                 self.result.setText(f"Sorting took {round(time,1)} microseconds \n and was a {"success" if success else "failure"}")
                 self.tab["Sorted"]=self.objalgo[type].data["Sorted"][:]
-                #print(f"{type}, {self.tab["Sorted"]}")
                 visualize_fun(self, "Sorted")
             elif len(self.tab["Unsorted"])==1:
                 QMessageBox.warning(self, "Error", "Not enough input data")

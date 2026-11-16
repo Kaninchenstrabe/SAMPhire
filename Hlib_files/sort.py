@@ -15,6 +15,7 @@ class Hsort:
         self.faults=[]
     def load_data(self, data):
         self.data["Unsorted"]=data
+    ### Funkcja tworząca listę funkcji za pośrednictwem nazw plików w podfolderze algorithms
     def load_algorithms(self):
         self.dir = Path(__file__).parent
         for file in sorted((self.dir / "Algorithms").glob("*.py")):
@@ -22,6 +23,7 @@ class Hsort:
             module=importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             self.algorithms.update({module.__name__:module})
+    ### Posortuj i zmierz czas sortowania
     def sort(self):
         start = time.perf_counter()
         self.data["Sorted"]=self.algorithms[self.type].main(self.data["Unsorted"].copy())
@@ -29,6 +31,7 @@ class Hsort:
         t = (koniec - start)*10**6
         self.data["Time"].append(t)
         return t
+    ### Sprawdź czy są dobrze posortowane
     def check_sort(self):
         self.faults=[]
         for i in range(1,len(self.data["Sorted"])):
@@ -38,6 +41,7 @@ class Hsort:
             return 1
         else:
             return 0
+### Funkcja aktualizująca wykresy słupkowe danych wejściowych/wyjściowych
 def visualize_fun(self, prompt):
         x = []
         x.append([i for i in range(len(self.tab[prompt]))])

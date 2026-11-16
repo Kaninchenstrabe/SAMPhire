@@ -9,22 +9,19 @@ class Hgen:
         self.high = None
         self.amount = None
         self.imported = []
+
     def data_generate(self):
-        #print("Generate")
         dialog = RangeDialog(self)
         if dialog.exec_() == QDialog.Accepted:
             self.low, self.high, self.amount = dialog.values()
-            #print(f"Generate from {self.low} to {self.high}")
         self.tab["Unsorted"] = numpy.random.randint(self.low, self.high, size=self.amount, dtype=int)
         visualize_fun(self, "Unsorted")
-
         return self.tab["Unsorted"]
 
     def data_import(self):
         options = QFileDialog.Options()
         filename, filetype = QFileDialog.getOpenFileName(self, "QFileDialog.getOpenFileName()", "",
                                                   "Text files (*.txt);;CSV files (*.csv)", options=options)
-
         file = open(filename, 'r')
         text = file.read()
         num=[]
@@ -51,12 +48,10 @@ class Hgen:
         visualize_fun(self, "Unsorted")
         file.close()
 
-
     def data_export(self):
         options = QFileDialog.Options()
         filename, filetype = QFileDialog.getSaveFileName(self, "QFileDialog.getOpenFileName()", "",
                                                   "Text files (*.txt);;CSV files (*.csv)", options=options)
-
         match filetype:
             case "Text files (*.txt)":
                 delimiter = '\n'
@@ -70,7 +65,7 @@ class Hgen:
         file.close()
 
 class RangeDialog(QDialog):
-    MIN, MAX = 0, 10**6
+    MIN, MAX = -2*10**5, 2*10**5
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -81,7 +76,7 @@ class RangeDialog(QDialog):
         self.amount = QSpinBox()
         self.low.setRange(self.MIN, self.MAX - 1)
         self.high.setRange(self.MIN + 1, self.MAX)
-        self.amount.setRange(1, 10**6)
+        self.amount.setRange(1, 10**5)
         self.low.setValue(0)
         self.high.setValue(100)
         self.amount.setValue(10)

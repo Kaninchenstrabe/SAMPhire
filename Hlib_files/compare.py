@@ -5,25 +5,22 @@ from Hlib_files.sort import Hsort
 import numpy
 import pandas as pd
 import matplotlib.pyplot as plt
+
 ### OBIEKT WALIDOWANIA TABELKI
 class IntValidationDelegate(QStyledItemDelegate):
-
     def __init__(self, parent=None):
         super().__init__(parent)
         self.positive_validator = QIntValidator(1, 2147483647, self)
         self.any_integer_validator = QIntValidator(-2147483648, 2147483647, self)
-
     def createEditor(self, parent, option, index):
         editor = super().createEditor(parent, option, index)
         col = index.column()
-
         if col in (0, 1):
             editor.setValidator(self.positive_validator)
         elif col in (2, 3):
             editor.setValidator(self.any_integer_validator)
-
         return editor
-
+### OBIEKT PORÓWNYWANIA FUNKCJI I POPUPA DO TEGO SŁUŻĄCEGO
 class Hcomp:
     def __init__(self):
         super().__init__()
@@ -36,6 +33,7 @@ class Hcomp:
         self.parameters={"Rounds":[], "Length":[], "Min":[], "Max":[]}
         self.algo_runtimes={}
         self.algo_grades={}
+    ### Przeskanuj folder (ścieżka tego pliku)/Algorithms i wypisz nazwy wszystkich plików znajdujących się tam
         for file in sorted((Path(__file__).resolve().parent / "Algorithms").glob("*.py")):
             filename = list(file.name[:-3])
             for i in range(len(filename)):
@@ -43,11 +41,14 @@ class Hcomp:
                     filename.pop(i)
                     filename.insert(i, " ")
             filename = ''.join(filename)
+        ### Dodaj nazwę każdego pliku jako check box i dodatkowych listach
             self.CheckBoxes["Widgets"].append(QCheckBox(text=filename))
             self.CheckBoxes["Data"].append(False)
             self.CheckBoxes["Algos"].append(file.name[:-3])
+        ### Połącz każdy checkbox z funkcją zbierającą dane z checkboxa
         for i in range(len(self.CheckBoxes["Widgets"])):
             self.CheckBoxes["Widgets"][i].stateChanged.connect(self.check_change)
+        ### Konfiguracja checkboxów na layoucie
         self.label=QLabel("\nPick which algorithms are going to be measured")
         self.label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         self.CheckBoxes["Layout"].addWidget(self.label)
@@ -55,21 +56,25 @@ class Hcomp:
             self.CheckBoxes["Layout"].addWidget(checkbox)
         self.CheckBoxes["Layout"].addStretch(1)
         self.Layouts["Main"].addLayout(self.CheckBoxes["Layout"], 0, 0)
+        ### Konfiguracja reszty layoutu
         self.Go = QPushButton("Begin measuring")
         self.Go.clicked.connect(self.comp_run)
         self.Go.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
         self.Layouts["Main"].addWidget(self.Go, 1, 0)
+        ### Stwórz tabelkę
         self.table = QTableWidget()
         self.table.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        ### Połączenie tabelki z obiektem funkcji walidującym dane na bieżąco
         delegate = IntValidationDelegate(self.table)
         self.table.setItemDelegate(delegate)
         self.table.cellChanged.connect(self.validate_dependent_columns)
+        ### Konfiguracja reszty tabelki i dodanie jej do layoutu
         self.table.setRowCount(10)
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Rounds", "Dataset\nlength", "Min", "Max"])
         self.Layouts["Main"].addWidget(self.table, 0, 1, 0, 2)
         self.Main.setLayout(self.Layouts["Main"])
-
+    ### Funkcja poprawiająca, żeby max było zawsze większe od min
     def validate_dependent_columns(self, row, column):
         if column in (2, 3):
             item3 = self.table.item(row, 2)
@@ -97,11 +102,12 @@ class Hcomp:
                         )
                 except ValueError:
                     pass
+    ### Funkcja zmiany reagująca na zmianę stanu dowolnego checkboxa
     def check_change(self):
         sender = self.sender()
         i=self.CheckBoxes["Widgets"].index(sender)
         self.CheckBoxes["Data"][i]= not(self.CheckBoxes["Data"][i])
-        print(self.CheckBoxes["Data"])
+    ### Funkcja pobierająca dane z tabelki i konwertująca je na słownik
     def table_read(self):
         for i in range(4):
             for j in range(10):
@@ -121,7 +127,7 @@ class Hcomp:
 
                     except ValueError:
                         QMessageBox.warning(self, "Error", "Invalid data")
-
+    ### Funkcja uruchamijąca porównanie
     def comp_run(self):
         self.Main.close()
         if sum(self.CheckBoxes["Data"]) == 0:
@@ -137,11 +143,14 @@ class Hcomp:
                         for n in range(len(self.CheckBoxes["Data"])):
                             if self.CheckBoxes["Data"][n]:
                                 temp = Hsort(self.CheckBoxes["Algos"][n])
+                                ### Dla każdego zaznaczonego algorytmy załaduj mu aktualną wersję losowych danych,
+                                ### posortuj, sprawdź czy jest posortowane
                                 self.Algorithms.append(temp)
                                 self.Algorithms[-1].load_algorithms()
                                 self.Algorithms[-1].load_data(random)
                                 time=self.Algorithms[-1].sort()
                                 grade = self.Algorithms[-1].check_sort()
+                                ### Przenoszenie danych do innej, uporządkowanej tabeli
                                 if self.CheckBoxes["Algos"][n] not in self.algo_runtimes:
                                     self.algo_runtimes.update({self.CheckBoxes["Algos"][n]: [[] for _ in range(stages)]})
                                     self.algo_grades.update({self.CheckBoxes["Algos"][n]: [[] for _ in range(stages)]})
@@ -150,6 +159,7 @@ class Hcomp:
 
                 self.comp_analyze()
             self.comp_show()
+    ### Funkcja do liczenia średnich
     def comp_analyze(self):
         self.avg={"Time":{}, "Grade":{}}
         for name, all_times in self.algo_runtimes.items():
@@ -163,9 +173,11 @@ class Hcomp:
                 print(f"{index}, {grades}")
                 self.avg["Grade"][name].append(sum(grades)/max(1,len(grades)))
         print(self.avg)
+    ### Funkcja wywołująca pojawienie się okna
     def comp_set(self):
         self.Main.show()
         print("Settings")
+    ### Wywołanie wykresu w MatPlotLib
     def comp_show(self):
         try:
             df = pd.DataFrame(self.avg["Time"], index=self.parameters["Length"])
@@ -177,5 +189,4 @@ class Hcomp:
             ax.grid(True, which='both', alpha=0.3)
         except AttributeError:
             QMessageBox.warning(self, "Error", "Comparison not configured")
-
         plt.show()
